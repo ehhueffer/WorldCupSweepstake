@@ -308,7 +308,7 @@
     <header class="masthead">
       <span class="eyebrow">Sweepstake &middot; World Cup 2026</span>
       <h1>Office World Cup Sweepstake</h1>
-      <p class="lead">Enter your name and we&rsquo;ll draw you one of the 48 nations heading to this summer&rsquo;s World Cup &mdash; at random, one nation per person. If your country lifts the trophy, you win the office sweepstake.</p>
+      <p class="lead">Enter your name and we&rsquo;ll draw you one of the 32 top-ranked nations at this summer&rsquo;s World Cup &mdash; at random, one nation per person. If your country lifts the trophy, you win the office sweepstake.</p>
     </header>
 
     <section class="stats" aria-label="Draw status">
@@ -379,9 +379,9 @@
 
     /* ---------------------------------------------------------------- */
     var state = {
-      totalCountries: 48,
+      totalCountries: 32,
       allocated: 0,
-      remaining: 48,
+      remaining: 32,
       registrations: [],
       remainingNations: [],
       allNations: []
@@ -664,7 +664,7 @@
       if (result.status === "full") {
         showForm();
         notice(els.formNotice, "error",
-          escapeHtml(result.message || "All 48 nations have been drawn \u2014 the sweepstake is full."));
+          escapeHtml(result.message || "All 32 nations have been drawn \u2014 the sweepstake is full."));
         loadAll();
         return;
       }
