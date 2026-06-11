@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office World Cup Sweepstake</title>
+  <style>
+    /* ============================================================
+       Design tokens (pasted verbatim from the design system)
+       ============================================================ */
+    :root {
+      /* Spacing */
+      --ds-space-01: 2px;  --ds-space-02: 4px;  --ds-space-03: 8px;
+      --ds-space-04: 16px; --ds-space-05: 24px; --ds-space-06: 32px;
+      --ds-space-07: 40px; --ds-space-08: 48px; --ds-space-09: 64px;
+      --ds-space-10: 80px; --ds-space-11: 96px; --ds-space-12: 160px;
+
+      /* Type */
+      --ds-font-sans: Arial, Helvetica, sans-serif;
+
+      /* Primary colors */
+      --ds-color-company-red:       #CC0000;
+      --ds-color-company-red-hover: #9D1B22;
+      --ds-color-black:             #121212;
+      --ds-color-white:             #FFFFFF;
+
+      /* Text colors */
+      --ds-text-black:    #000000;
+      --ds-text-dark:     #333333;
+      --ds-text-regular:  #717171;
+      --ds-text-body:     #616568;
+      --ds-text-helper:   #767676;
+      --ds-text-on-color: #FFFFFF;
+
+      /* Neutral greys */
+      --ds-gray-x-light:  #F9F9F9;
+      --ds-gray-light:    #ECECEC;
+      --ds-gray-medium:   #CCCCCC;
+      --ds-gray-dark:     #A3A3A3;
+      --ds-stroke:        #D8D8D8;
+
+      /* Status / notification */
+      --ds-success:       #07C29F;
+      --ds-success-light: #DAF2ED;
+      --ds-warning:       #F1C21B;
+      --ds-warning-light: #FEF7E8;
+      --ds-error:         #CC0000;
+      --ds-error-light:   #F2DFD8;
+
+      /* Surfaces & layers */
+      --ds-background:        var(--ds-color-white);
+      --ds-background-hover:  rgba(0, 0, 0, 0.04);
+      --ds-layer-tinted:      var(--ds-gray-x-light);
+
+      /* Card shadow */
+      --ds-shadow-card: 0 14px 42px 0 rgba(8, 15, 52, 0.06);
+
+      /* Layout offsets */
+      --ds-nav-height: 0;
+
+      /* Data-viz: company red ramp */
+      --ds-red-100: #FF6666;
+      --ds-red-200: #CC0000;
+      --ds-red-300: #990000;
+      --ds-red-400: #660000;
+
+      /* Surface mode (light) */
+      --ds-surface:         var(--ds-color-white);
+      --ds-surface-text:    var(--ds-text-dark);
+      --ds-surface-heading: var(--ds-text-black);
+      --ds-surface-divider: var(--ds-stroke);
+      --ds-surface-eyebrow: var(--ds-color-company-red);
+    }
+
+    html, body {
+      font-family: var(--ds-font-sans);
+      color: var(--ds-surface-text);
+      background: var(--ds-surface);
+      margin: 0;
+      font-size: 18px;
+      line-height: 28px;
+    }
+    * { box-sizing: border-box; }
+
+    /* ============================================================
+       Component recipes (from the design system)
+       ============================================================ */
+    .ds-btn {
+      font-family: var(--ds-font-sans);
+      font-size: 14px; font-weight: 700; line-height: 16px;
+      text-transform: uppercase; letter-spacing: 0;
+      padding: var(--ds-space-05) var(--ds-space-06);
+      border: 1px solid transparent; border-radius: 0;
+      cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 56px;
+    }
+    .ds-btn--red { background: var(--ds-color-company-red); color: var(--ds-text-on-color); }
+    .ds-btn--red:hover, .ds-btn--red:active { background: var(--ds-color-company-red-hover); }
+    .ds-btn--white {
+      background: var(--ds-color-white); color: var(--ds-color-company-red);
+      border-color: var(--ds-stroke);
+    }
+    .ds-btn--white:hover {
+      background: var(--ds-color-company-red-hover); color: var(--ds-text-on-color);
+      border-color: var(--ds-color-company-red-hover);
+    }
+    .ds-btn:disabled { opacity: 0.55; cursor: default; }
+    .ds-btn:focus-visible, .ds-cta-text:focus-visible {
+      outline: 2px solid var(--ds-color-company-red); outline-offset: 2px;
+    }
+
+    .ds-cta-text {
+      font-family: var(--ds-font-sans); font-weight: 700; font-size: 16px; line-height: 18px;
+      color: var(--ds-color-company-red); text-decoration: none; background: none; border: 0;
+      display: inline-flex; align-items: center; gap: var(--ds-space-03); cursor: pointer;
+    }
+    .ds-cta-text::after { content: "\2192"; font-size: 18px; transition: transform 120ms; }
+    .ds-cta-text:hover::after { transform: translateX(4px); }
+
+    .ds-label {
+      display: block; font-family: var(--ds-font-sans); font-weight: 700;
+      font-size: 16px; line-height: 24px; color: var(--ds-text-dark);
+      margin-bottom: var(--ds-space-02);
+    }
+    .ds-input {
+      font-family: var(--ds-font-sans); font-size: 18px; line-height: 30px;
+      padding: 13px var(--ds-space-04);
+      background: var(--ds-gray-x-light); color: var(--ds-text-dark);
+      border: 1px solid var(--ds-color-black); border-radius: 0;
+      width: 100%; height: 56px; box-sizing: border-box;
+    }
+    .ds-input::placeholder { color: var(--ds-text-regular); }
+    .ds-input:focus {
+      background: var(--ds-color-white); border-color: var(--ds-text-regular);
+      box-shadow: 0 0 2.5px var(--ds-gray-medium); outline: none;
+    }
+    .ds-input--error {
+      border-color: var(--ds-error); background: var(--ds-color-white);
+      box-shadow: 0 0 2.5px var(--ds-gray-medium);
+    }
+    .ds-input-helper {
+      font-family: var(--ds-font-sans); font-size: 16px; line-height: 30px;
+      color: var(--ds-text-regular); margin-top: var(--ds-space-01);
+    }
+    .ds-input-helper--error {
+      font-weight: 700; font-size: 15px; line-height: 28px; color: var(--ds-color-company-red);
+    }
+
+    .ds-card {
+      background: var(--ds-color-white); border: 1px solid var(--ds-stroke);
+      border-radius: 4px; box-shadow: var(--ds-shadow-card); padding: var(--ds-space-06);
+    }
+
+    .ds-table { width: 100%; border-collapse: collapse; font-family: var(--ds-font-sans); font-size: 15px; line-height: 22px; }
+    .ds-table th {
+      text-align: left; font-weight: 700; padding: var(--ds-space-03) var(--ds-space-04);
+      border-bottom: 1px solid var(--ds-color-black); color: var(--ds-text-black); background: transparent;
+    }
+    .ds-table td { padding: var(--ds-space-03) var(--ds-space-04); border-bottom: 1px solid var(--ds-stroke); color: var(--ds-text-dark); }
+    .ds-table tr:hover td { background: var(--ds-background-hover); }
+    .ds-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .ds-notification {
+      display: flex; gap: var(--ds-space-03); padding: var(--ds-space-04);
+      border-left: 3px solid; font-family: var(--ds-font-sans);
+      font-size: 15px; line-height: 22px; color: var(--ds-text-dark);
+    }
+    .ds-notification--success { background: var(--ds-success-light); border-color: var(--ds-success); }
+    .ds-notification--error   { background: var(--ds-error-light);   border-color: var(--ds-error); }
+    .ds-notification--warning { background: var(--ds-warning-light); border-color: var(--ds-warning); }
+    .ds-notification strong { font-weight: 700; }
+
+    a { color: var(--ds-color-company-red); text-decoration: underline; text-underline-offset: 2px; }
+    a:hover, a:visited { color: var(--ds-color-company-red-hover); }
+
+    /* ============================================================
+       App layout
+       ============================================================ */
+    .wrap {
+      max-width: 880px; margin: 0 auto;
+      padding: var(--ds-space-09) var(--ds-space-05) var(--ds-space-10);
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: var(--ds-space-07) var(--ds-space-04) var(--ds-space-08); }
+    }
+
+    .eyebrow {
+      display: inline-block; font-family: var(--ds-font-sans); font-weight: 700;
+      font-size: 13px; line-height: 18px; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--ds-color-company-red); margin-bottom: var(--ds-space-04);
+    }
+
+    .masthead { margin-bottom: var(--ds-space-08); }
+    .masthead h1 {
+      font-weight: 700; font-size: 48px; line-height: 56px; color: var(--ds-text-black);
+      margin: 0 0 var(--ds-space-04);
+    }
+    @media (max-width: 600px) {
+      .masthead h1 { font-size: 34px; line-height: 40px; }
+    }
+    .masthead .lead {
+      font-size: 21px; line-height: 30px; color: var(--ds-text-dark);
+      margin: 0; max-width: 660px;
+    }
+
+    /* Stats strip — separated by whitespace, no rules */
+    .stats {
+      display: flex; flex-wrap: wrap; gap: var(--ds-space-09);
+      margin-bottom: var(--ds-space-08);
+      padding-bottom: var(--ds-space-07);
+      border-bottom: 1px solid var(--ds-stroke);
+    }
+    .stat { display: flex; flex-direction: column; }
+    .stat-num {
+      font-weight: 700; font-size: 40px; line-height: 44px; color: var(--ds-text-black);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-num.is-key { color: var(--ds-color-company-red); }
+    .stat-label {
+      font-size: 13px; line-height: 18px; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--ds-text-helper); font-weight: 700; margin-top: var(--ds-space-02);
+    }
+
+    .panel { margin-bottom: var(--ds-space-09); }
+    .card-title { font-weight: 700; font-size: 21px; line-height: 28px; color: var(--ds-text-black); margin: 0 0 var(--ds-space-05); }
+    .form-row { margin-bottom: var(--ds-space-05); }
+    .form-actions { margin-top: var(--ds-space-05); }
+    .form-actions .ds-btn { width: 100%; }
+    @media (min-width: 520px) { .form-actions .ds-btn { width: auto; min-width: 220px; } }
+    #formNotice:not(:empty), #revealNotice:not(:empty) { margin-top: var(--ds-space-05); }
+
+    /* Draw stage + reveal share the same big-flag / big-country look */
+    .stage, .reveal { text-align: center; padding: var(--ds-space-06) var(--ds-space-04); }
+    .big-flag {
+      font-size: 104px; line-height: 1.1; margin: var(--ds-space-03) 0 var(--ds-space-04);
+      min-height: 120px; display: flex; align-items: center; justify-content: center;
+    }
+    @media (max-width: 600px) { .big-flag { font-size: 80px; min-height: 92px; } }
+    .big-country {
+      font-weight: 700; font-size: 48px; line-height: 56px; color: var(--ds-text-black);
+      margin: 0;
+    }
+    @media (max-width: 600px) { .big-country { font-size: 34px; line-height: 40px; } }
+    .reveal .big-country { font-size: 60px; line-height: 64px; }
+    @media (max-width: 600px) { .reveal .big-country { font-size: 38px; line-height: 44px; } }
+    .stage .big-flag, .stage .big-country { opacity: 0.92; }
+    .stage .big-flag { animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .reveal .big-flag { animation: pop 480ms cubic-bezier(.22,1.2,.36,1) both; }
+    .reveal .big-country { animation: rise 460ms ease-out 80ms both; }
+    @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes rise { 0% { transform: translateY(14px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    .reveal-sub { font-size: 21px; line-height: 30px; color: var(--ds-text-dark); margin: var(--ds-space-04) auto 0; max-width: 560px; }
+
+    /* Section headings */
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: var(--ds-space-04); margin-bottom: var(--ds-space-05);
+    }
+    .section-head h2 { font-weight: 700; font-size: 32px; line-height: 40px; color: var(--ds-text-black); margin: 0; }
+    @media (max-width: 600px) { .section-head h2 { font-size: 26px; line-height: 32px; } }
+
+    .entries { margin-bottom: var(--ds-space-09); }
+    .player-cell { display: flex; align-items: center; gap: var(--ds-space-03); }
+    .player-flag { font-size: 22px; line-height: 1; }
+    .empty-note { color: var(--ds-text-regular); font-size: 16px; line-height: 26px; margin: 0; padding: var(--ds-space-04) 0; }
+
+    /* Remaining nations — quiet chips */
+    .chips { display: flex; flex-wrap: wrap; gap: var(--ds-space-03); }
+    .chip {
+      display: inline-flex; align-items: center; gap: var(--ds-space-03);
+      background: var(--ds-gray-x-light); border: 1px solid var(--ds-stroke); border-radius: 4px;
+      padding: var(--ds-space-03) var(--ds-space-04);
+      font-size: 15px; line-height: 20px; color: var(--ds-text-dark);
+    }
+    .chip .flag { font-size: 19px; line-height: 1; }
+
+    .footnote { color: var(--ds-text-helper); font-size: 13px; line-height: 20px; margin-top: var(--ds-space-08); }
+
+    /* Confetti — brand-only colors, decorative */
+    .confetti-piece { position: fixed; top: -16px; width: 9px; height: 14px; z-index: 60; pointer-events: none; opacity: 0; will-change: transform; }
+    @keyframes fall {
+      0%   { transform: translateY(-10vh) rotate(0deg);   opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg);  opacity: 0; }
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="masthead">
+      <span class="eyebrow">Sweepstake &middot; World Cup 2026</span>
+      <h1>Office World Cup Sweepstake</h1>
+      <p class="lead">Enter your name and we&rsquo;ll draw you one of the 48 nations heading to this summer&rsquo;s World Cup &mdash; at random, one nation per person. If your country lifts the trophy, you win the office sweepstake.</p>
+    </header>
+
+    <section class="stats" aria-label="Draw status">
+      <div class="stat"><span class="stat-num" id="statClaimed">&ndash;</span><span class="stat-label">Nations claimed</span></div>
+      <div class="stat"><span class="stat-num is-key" id="statAvailable">&ndash;</span><span class="stat-label">Still up for grabs</span></div>
+      <div class="stat"><span class="stat-num" id="statPlayers">&ndash;</span><span class="stat-label">Players in</span></div>
+    </section>
+
+    <section class="panel" id="panel">
+      <!-- Registration form -->
+      <div class="ds-card" id="formCard">
+        <h2 class="card-title">Enter the draw</h2>
+        <div class="form-row">
+          <label class="ds-label" for="nameInput">Your full name</label>
+          <input class="ds-input" id="nameInput" type="text" placeholder="e.g. Alex Morgan" autocomplete="name" maxlength="60" />
+          <p class="ds-input-helper" id="nameHelper">You&rsquo;ll be assigned a random nation &mdash; no swaps, no re-rolls.</p>
+        </div>
+        <div class="form-actions">
+          <button class="ds-btn ds-btn--red" id="drawBtn" type="button">Draw my nation</button>
+        </div>
+        <div id="formNotice" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Drawing animation -->
+      <div class="stage" id="stage" hidden aria-live="polite">
+        <span class="eyebrow">Drawing your nation&hellip;</span>
+        <div class="big-flag" id="spinFlag">&#127757;</div>
+        <div class="big-country" id="spinCountry">&hellip;</div>
+      </div>
+
+      <!-- Reveal -->
+      <div class="reveal" id="reveal" hidden aria-live="polite">
+        <span class="eyebrow" id="revealEyebrow">You&rsquo;re representing</span>
+        <div class="big-flag" id="revealFlag"></div>
+        <div class="big-country" id="revealCountry"></div>
+        <p class="reveal-sub" id="revealSub"></p>
+        <div id="revealNotice"></div>
+        <div class="form-actions">
+          <button class="ds-btn ds-btn--white" id="seeEntriesBtn" type="button">See all entries</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="entries" id="entriesSection">
+      <div class="section-head">
+        <h2>Who&rsquo;s in</h2>
+        <button class="ds-cta-text" id="refreshBtn" type="button">Refresh</button>
+      </div>
+      <div id="participants"></div>
+    </section>
+
+    <section class="remaining" id="remainingSection">
+      <div class="section-head">
+        <h2>Still available</h2>
+      </div>
+      <div id="remainingList" class="chips"></div>
+    </section>
+
+    <p class="footnote">Draws are final and unique &mdash; once a nation is taken it&rsquo;s out of the pool. Refresh to see the latest entries.</p>
+  </main>
+
+  <script>
+    /* ================================================================
+       CONFIG — paste your deployed Apps Script Web App URL here.
+       It looks like: https://script.google.com/macros/s/AKfy.../exec
+       ================================================================ */
+    var API_URL = "https://script.google.com/macros/s/AKfycby0h35lOM4fAPaUOFqwJanCXeHs5MajXhl1MkIAhLluGXLkiuyWbTeU9BVpUj4BZFre/exec";
+
+    /* ---------------------------------------------------------------- */
+    var state = {
+      totalCountries: 48,
+      allocated: 0,
+      remaining: 48,
+      registrations: [],
+      remainingNations: [],
+      allNations: []
+    };
+
+    var els = {
+      panel:        document.getElementById("panel"),
+      formCard:     document.getElementById("formCard"),
+      nameInput:    document.getElementById("nameInput"),
+      nameHelper:   document.getElementById("nameHelper"),
+      drawBtn:      document.getElementById("drawBtn"),
+      formNotice:   document.getElementById("formNotice"),
+      stage:        document.getElementById("stage"),
+      spinFlag:     document.getElementById("spinFlag"),
+      spinCountry:  document.getElementById("spinCountry"),
+      reveal:       document.getElementById("reveal"),
+      revealEyebrow:document.getElementById("revealEyebrow"),
+      revealFlag:   document.getElementById("revealFlag"),
+      revealCountry:document.getElementById("revealCountry"),
+      revealSub:    document.getElementById("revealSub"),
+      revealNotice: document.getElementById("revealNotice"),
+      seeEntriesBtn:document.getElementById("seeEntriesBtn"),
+      refreshBtn:   document.getElementById("refreshBtn"),
+      participants: document.getElementById("participants"),
+      remainingList:document.getElementById("remainingList"),
+      entriesSection:document.getElementById("entriesSection"),
+      statClaimed:  document.getElementById("statClaimed"),
+      statAvailable:document.getElementById("statAvailable"),
+      statPlayers:  document.getElementById("statPlayers")
+    };
+
+    function isConfigured() {
+      return API_URL && API_URL.indexOf("PASTE_YOUR_WEB_APP_URL") === -1;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function notice(container, type, html) {
+      var label = type === "error" ? "Heads up" : (type === "success" ? "Done" : "Note");
+      container.innerHTML =
+        '<div class="ds-notification ds-notification--' + type + '">' +
+        '<span><strong>' + label + ':</strong> ' + html + '</span></div>';
+    }
+    function clearNotice(container) { container.innerHTML = ""; }
+
+    /* ---- View switching ---- */
+    function showForm() {
+      els.formCard.hidden = false; els.stage.hidden = true; els.reveal.hidden = true;
+    }
+    function showStage() {
+      els.formCard.hidden = true; els.stage.hidden = false; els.reveal.hidden = true;
+    }
+    function showRevealView() {
+      els.formCard.hidden = true; els.stage.hidden = true; els.reveal.hidden = false;
+    }
+
+    /* ---- Stats / lists rendering ---- */
+    function renderStats() {
+      els.statClaimed.textContent = state.allocated;
+      els.statAvailable.textContent = state.remaining;
+      els.statPlayers.textContent = state.registrations.length;
+    }
+
+    function renderParticipants() {
+      var list = state.registrations.slice().reverse(); // newest first
+      if (!list.length) {
+        els.participants.innerHTML =
+          '<p class="empty-note">No one&rsquo;s entered yet &mdash; be the first to draw a nation.</p>';
+        return;
+      }
+      var rows = list.map(function (r) {
+        return '<tr><td class="player-cell">' +
+          '<span class="player-flag">' + escapeHtml(r.flag) + '</span>' +
+          '<span>' + escapeHtml(r.name) + '</span></td>' +
+          '<td>' + escapeHtml(r.country) + '</td></tr>';
+      }).join("");
+      els.participants.innerHTML =
+        '<div class="ds-card" style="padding:0;overflow:hidden;">' +
+        '<table class="ds-table"><thead><tr><th>Player</th><th>Nation</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>';
+    }
+
+    function renderRemaining() {
+      if (!state.remainingNations.length) {
+        els.remainingList.innerHTML =
+          '<p class="empty-note">Every nation has been claimed. The field is full!</p>';
+        return;
+      }
+      els.remainingList.innerHTML = state.remainingNations.map(function (c) {
+        return '<span class="chip"><span class="flag">' + escapeHtml(c.flag) + '</span>' +
+          escapeHtml(c.name) + '</span>';
+      }).join("");
+    }
+
+    function renderAll() { renderStats(); renderParticipants(); renderRemaining(); }
+
+    /* ---- Networking ---- */
+    function loadAll() {
+      if (!isConfigured()) return Promise.resolve();
+      return fetch(API_URL + "?action=getRegistrations")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.status === "ok") {
+            state.totalCountries  = data.totalCountries;
+            state.allocated       = data.allocated;
+            state.remaining       = data.remaining;
+            state.registrations   = data.registrations || [];
+            state.remainingNations= data.remainingNations || [];
+            state.allNations      = data.allNations || [];
+            renderAll();
+          }
+        })
+        .catch(function () { /* leave current view; refresh button can retry */ });
+    }
+
+    function postRegister(name) {
+      return fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // keeps it a simple request (no CORS preflight)
+        body: JSON.stringify({ action: "registerUser", name: name })
+      }).then(function (r) { return r.json(); });
+    }
+
+    /* ---- Spinner ---- */
+    var spinTimer = null;
+    function startSpinner() {
+      var pool = (state.allNations && state.allNations.length) ? state.allNations : [{ name: "...", flag: "\uD83C\uDF0D" }];
+      var i = Math.floor(Math.random() * pool.length);
+      function tick() {
+        i = (i + 1 + Math.floor(Math.random() * 3)) % pool.length;
+        els.spinFlag.textContent = pool[i].flag;
+        els.spinCountry.textContent = pool[i].name;
+      }
+      tick();
+      spinTimer = setInterval(tick, 75);
+    }
+    function stopSpinner() { if (spinTimer) { clearInterval(spinTimer); spinTimer = null; } }
+
+    /* ---- Confetti (brand colors only) ---- */
+    function confettiBurst() {
+      var colors = ["var(--ds-red-200)", "var(--ds-red-300)", "var(--ds-red-400)", "var(--ds-color-black)", "var(--ds-gray-dark)"];
+      var n = 44;
+      for (var k = 0; k < n; k++) {
+        var piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[k % colors.length];
+        var dur = 2.1 + Math.random() * 1.4;
+        var delay = Math.random() * 0.35;
+        piece.style.animation = "fall " + dur + "s linear " + delay + "s forwards";
+        if (Math.random() > 0.5) { piece.style.width = "7px"; piece.style.height = "11px"; }
+        document.body.appendChild(piece);
+        (function (el, total) {
+          setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, (total + 0.6) * 1000);
+        })(piece, dur + delay);
+      }
+    }
+
+    /* ---- Reveal ---- */
+    function showReveal(result, already) {
+      els.revealFlag.textContent = result.flag || "";
+      els.revealCountry.textContent = result.country || "";
+      if (already) {
+        els.revealEyebrow.textContent = "You're already in";
+        els.revealSub.textContent = "You're flying the flag for " + result.country + ".";
+        notice(els.revealNotice, "warning",
+          "You&rsquo;ve already entered, so this is your nation. Each person draws once &mdash; no re-rolls.");
+      } else {
+        els.revealEyebrow.textContent = "You're representing";
+        els.revealSub.textContent = "Good luck \u2014 you're flying the flag for " + result.country + "! \uD83C\uDF89";
+        clearNotice(els.revealNotice);
+      }
+      // restart entrance animations
+      els.revealFlag.style.animation = "none"; els.revealCountry.style.animation = "none";
+      void els.revealFlag.offsetWidth;
+      els.revealFlag.style.animation = ""; els.revealCountry.style.animation = "";
+      showRevealView();
+      if (!already) confettiBurst();
+    }
+
+    /* ---- Draw handler ---- */
+    var drawing = false;
+    function handleDraw() {
+      if (drawing) return;
+      var name = els.nameInput.value.trim();
+      if (!name) {
+        els.nameInput.classList.add("ds-input--error");
+        els.nameHelper.className = "ds-input-helper ds-input-helper--error";
+        els.nameHelper.textContent = "Please enter your name to join the draw.";
+        els.nameInput.focus();
+        return;
+      }
+      if (!isConfigured()) {
+        notice(els.formNotice, "error",
+          "This page isn&rsquo;t connected yet. Add your Web App URL to <strong>API_URL</strong> in index.html (see README).");
+        return;
+      }
+      // reset field state
+      els.nameInput.classList.remove("ds-input--error");
+      els.nameHelper.className = "ds-input-helper";
+      els.nameHelper.textContent = "You\u2019ll be assigned a random nation \u2014 no swaps, no re-rolls.";
+      clearNotice(els.formNotice);
+
+      drawing = true;
+      els.drawBtn.disabled = true;
+      showStage();
+      startSpinner();
+
+      var minSpin = 1900;
+      var start = Date.now();
+
+      postRegister(name).then(function (result) {
+        var wait = Math.max(0, minSpin - (Date.now() - start));
+        // "already registered" needs no suspense — settle quickly
+        if (result && result.status === "already_registered") wait = Math.max(0, 500 - (Date.now() - start));
+        setTimeout(function () { finishDraw(result); }, wait);
+      }).catch(function () {
+        stopSpinner();
+        drawing = false;
+        els.drawBtn.disabled = false;
+        showForm();
+        notice(els.formNotice, "error",
+          "Couldn&rsquo;t reach the draw. Check your connection and try again.");
+      });
+    }
+
+    function finishDraw(result) {
+      stopSpinner();
+      drawing = false;
+      els.drawBtn.disabled = false;
+
+      if (!result || result.status === "error") {
+        showForm();
+        notice(els.formNotice, "error",
+          (result && result.message) ? escapeHtml(result.message) : "Something went wrong. Please try again.");
+        return;
+      }
+      if (result.status === "full") {
+        showForm();
+        notice(els.formNotice, "error",
+          escapeHtml(result.message || "All 48 nations have been drawn \u2014 the sweepstake is full."));
+        loadAll();
+        return;
+      }
+      // ok or already_registered
+      showReveal(result, result.status === "already_registered");
+      loadAll(); // refresh leaderboard + remaining in the background
+    }
+
+    /* ---- Wire up ---- */
+    els.drawBtn.addEventListener("click", handleDraw);
+    els.nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") handleDraw(); });
+    els.refreshBtn.addEventListener("click", function () { loadAll(); });
+    els.seeEntriesBtn.addEventListener("click", function () {
+      els.entriesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    /* ---- Boot ---- */
+    if (!isConfigured()) {
+      notice(els.formNotice, "warning",
+        "Setup needed: paste your deployed Web App URL into <strong>API_URL</strong> at the top of the &lt;script&gt; in index.html.");
+    } else {
+      loadAll();
+    }
+  </script>
+</body>
+</html>
