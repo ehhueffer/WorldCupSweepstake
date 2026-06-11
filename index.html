@@ -262,9 +262,25 @@
     @media (max-width: 600px) { .section-head h2 { font-size: 26px; line-height: 32px; } }
 
     .entries { margin-bottom: var(--ds-space-09); }
-    .player-cell { display: flex; align-items: center; gap: var(--ds-space-03); }
-    .player-flag { font-size: 22px; line-height: 1; }
+    .nation-cell { display: flex; align-items: center; gap: var(--ds-space-03); }
     .empty-note { color: var(--ds-text-regular); font-size: 16px; line-height: 26px; margin: 0; padding: var(--ds-space-04) 0; }
+
+    /* Flag images (flagcdn.com) with a graceful code fallback */
+    .flagbox { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; flex: none; }
+    .flagimg { display: block; border: 1px solid var(--ds-stroke); background: var(--ds-gray-x-light); }
+    .flagcode {
+      display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+      font-weight: 700; border: 1px solid var(--ds-stroke);
+      background: var(--ds-gray-x-light); color: var(--ds-text-dark);
+    }
+    .flagbox--sm .flagimg  { height: 16px; width: auto; }
+    .flagbox--sm .flagcode { height: 16px; min-width: 24px; font-size: 10px; line-height: 1; padding: 0 var(--ds-space-02); letter-spacing: 0.02em; }
+    .flagbox--lg .flagimg  { height: 96px; width: auto; box-shadow: var(--ds-shadow-card); }
+    .flagbox--lg .flagcode { height: 96px; min-width: 150px; font-size: 40px; box-shadow: var(--ds-shadow-card); }
+    @media (max-width: 600px) {
+      .flagbox--lg .flagimg  { height: 76px; }
+      .flagbox--lg .flagcode { height: 76px; min-width: 120px; font-size: 32px; }
+    }
 
     /* Remaining nations — quiet chips */
     .chips { display: flex; flex-wrap: wrap; gap: var(--ds-space-03); }
@@ -274,7 +290,6 @@
       padding: var(--ds-space-03) var(--ds-space-04);
       font-size: 15px; line-height: 20px; color: var(--ds-text-dark);
     }
-    .chip .flag { font-size: 19px; line-height: 1; }
 
     .footnote { color: var(--ds-text-helper); font-size: 13px; line-height: 20px; margin-top: var(--ds-space-08); }
 
@@ -320,7 +335,7 @@
       <!-- Drawing animation -->
       <div class="stage" id="stage" hidden aria-live="polite">
         <span class="eyebrow">Drawing your nation&hellip;</span>
-        <div class="big-flag" id="spinFlag">&#127757;</div>
+        <div class="big-flag" id="spinFlag"><span class="flagbox flagbox--lg"><img class="flagimg" id="spinFlagImg" alt=""></span></div>
         <div class="big-country" id="spinCountry">&hellip;</div>
       </div>
 
@@ -381,6 +396,7 @@
       formNotice:   document.getElementById("formNotice"),
       stage:        document.getElementById("stage"),
       spinFlag:     document.getElementById("spinFlag"),
+      spinFlagImg:  document.getElementById("spinFlagImg"),
       spinCountry:  document.getElementById("spinCountry"),
       reveal:       document.getElementById("reveal"),
       revealEyebrow:document.getElementById("revealEyebrow"),
@@ -406,6 +422,28 @@
       return String(s == null ? "" : s)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    /* ---- Flags (images from flagcdn, with a 2-letter-code fallback) ---- */
+    function flagUrl(code) { return "https://flagcdn.com/" + code + ".svg"; }
+
+    function flagLabel(code) {
+      if (!code) return "?";
+      var i = code.indexOf("-");
+      return (i > -1 ? code.slice(i + 1) : code).toUpperCase(); // nl -> NL, gb-eng -> ENG
+    }
+
+    // size: "sm" (lists) or "lg" (reveal/spinner). If the image fails to load
+    // (e.g. flagcdn blocked), it falls back to a small box with the code.
+    function flagHTML(code, size) {
+      var label = escapeHtml(flagLabel(code));
+      if (!code) {
+        return '<span class="flagbox flagbox--' + size + '"><span class="flagcode">' + label + '</span></span>';
+      }
+      var onerr = "this.style.display='none';var s=this.nextElementSibling;if(s){s.style.display='inline-flex';}";
+      return '<span class="flagbox flagbox--' + size + '">' +
+        '<img class="flagimg" src="' + flagUrl(escapeHtml(code)) + '" alt="" loading="lazy" onerror="' + onerr + '">' +
+        '<span class="flagcode" style="display:none">' + label + '</span></span>';
     }
 
     function notice(container, type, html) {
@@ -442,10 +480,9 @@
         return;
       }
       var rows = list.map(function (r) {
-        return '<tr><td class="player-cell">' +
-          '<span class="player-flag">' + escapeHtml(r.flag) + '</span>' +
-          '<span>' + escapeHtml(r.name) + '</span></td>' +
-          '<td>' + escapeHtml(r.country) + '</td></tr>';
+        return '<tr><td>' + escapeHtml(r.name) + '</td>' +
+          '<td><span class="nation-cell">' + flagHTML(r.code, "sm") +
+          '<span>' + escapeHtml(r.country) + '</span></span></td></tr>';
       }).join("");
       els.participants.innerHTML =
         '<div class="ds-card" style="padding:0;overflow:hidden;">' +
@@ -460,8 +497,7 @@
         return;
       }
       els.remainingList.innerHTML = state.remainingNations.map(function (c) {
-        return '<span class="chip"><span class="flag">' + escapeHtml(c.flag) + '</span>' +
-          escapeHtml(c.name) + '</span>';
+        return '<span class="chip">' + flagHTML(c.code, "sm") + escapeHtml(c.name) + '</span>';
       }).join("");
     }
 
@@ -481,9 +517,19 @@
             state.remainingNations= data.remainingNations || [];
             state.allNations      = data.allNations || [];
             renderAll();
+            preloadFlags();
           }
         })
         .catch(function () { /* leave current view; refresh button can retry */ });
+    }
+
+    var flagsPreloaded = false;
+    function preloadFlags() {
+      if (flagsPreloaded || !state.allNations.length) return;
+      flagsPreloaded = true;
+      state.allNations.forEach(function (c) {
+        if (c.code) { var im = new Image(); im.src = flagUrl(c.code); }
+      });
     }
 
     function postRegister(name) {
@@ -497,15 +543,21 @@
     /* ---- Spinner ---- */
     var spinTimer = null;
     function startSpinner() {
-      var pool = (state.allNations && state.allNations.length) ? state.allNations : [{ name: "...", flag: "\uD83C\uDF0D" }];
+      var pool = (state.allNations && state.allNations.length) ? state.allNations : [];
+      var img = els.spinFlagImg;
+      var imgOk = true;
+      img.style.display = "";
+      img.onerror = function () { imgOk = false; img.style.display = "none"; };
+      if (!pool.length) { els.spinCountry.textContent = "\u2026"; return; }
       var i = Math.floor(Math.random() * pool.length);
       function tick() {
         i = (i + 1 + Math.floor(Math.random() * 3)) % pool.length;
-        els.spinFlag.textContent = pool[i].flag;
-        els.spinCountry.textContent = pool[i].name;
+        var c = pool[i];
+        els.spinCountry.textContent = c.name;
+        if (imgOk && c.code) { img.src = flagUrl(c.code); }
       }
       tick();
-      spinTimer = setInterval(tick, 75);
+      spinTimer = setInterval(tick, 80);
     }
     function stopSpinner() { if (spinTimer) { clearInterval(spinTimer); spinTimer = null; } }
 
@@ -531,7 +583,7 @@
 
     /* ---- Reveal ---- */
     function showReveal(result, already) {
-      els.revealFlag.textContent = result.flag || "";
+      els.revealFlag.innerHTML = flagHTML(result.code, "lg");
       els.revealCountry.textContent = result.country || "";
       if (already) {
         els.revealEyebrow.textContent = "You're already in";
@@ -583,6 +635,7 @@
       var start = Date.now();
 
       postRegister(name).then(function (result) {
+        if (result && result.code) { var im = new Image(); im.src = flagUrl(result.code); } // ready the reveal flag
         var wait = Math.max(0, minSpin - (Date.now() - start));
         // "already registered" needs no suspense — settle quickly
         if (result && result.status === "already_registered") wait = Math.max(0, 500 - (Date.now() - start));
