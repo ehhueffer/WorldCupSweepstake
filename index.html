@@ -291,6 +291,8 @@
       font-size: 15px; line-height: 20px; color: var(--ds-text-dark);
     }
 
+    .unlock-note { font-size: 14px; line-height: 22px; color: var(--ds-text-regular); margin: 0 0 var(--ds-space-05); }
+
     .footnote { color: var(--ds-text-helper); font-size: 13px; line-height: 20px; margin-top: var(--ds-space-08); }
 
     /* Confetti — brand-only colors, decorative */
@@ -308,7 +310,7 @@
     <header class="masthead">
       <span class="eyebrow">Sweepstake &middot; World Cup 2026</span>
       <h1>Office World Cup Sweepstake</h1>
-      <p class="lead">Enter your name and we&rsquo;ll draw you one of the 32 top-ranked nations at this summer&rsquo;s World Cup &mdash; at random, one nation per person. If your country lifts the trophy, you win the office sweepstake.</p>
+      <p class="lead">Enter your name and we&rsquo;ll randomly assign you a World Cup nation &mdash; one per person. The 32 top-ranked teams (by FIFA ranking) go first; if more than 32 people enter, the rest of the field unlocks. If your country lifts the trophy, you win the office sweepstake.</p>
     </header>
 
     <section class="stats" aria-label="Draw status">
@@ -364,6 +366,7 @@
       <div class="section-head">
         <h2>Still available</h2>
       </div>
+      <p class="unlock-note" id="remainingNote" hidden></p>
       <div id="remainingList" class="chips"></div>
     </section>
 
@@ -382,6 +385,7 @@
       totalCountries: 32,
       allocated: 0,
       remaining: 32,
+      extraUnlocked: false,
       registrations: [],
       remainingNations: [],
       allNations: []
@@ -408,6 +412,7 @@
       refreshBtn:   document.getElementById("refreshBtn"),
       participants: document.getElementById("participants"),
       remainingList:document.getElementById("remainingList"),
+      remainingNote:document.getElementById("remainingNote"),
       entriesSection:document.getElementById("entriesSection"),
       statClaimed:  document.getElementById("statClaimed"),
       statAvailable:document.getElementById("statAvailable"),
@@ -491,6 +496,14 @@
     }
 
     function renderRemaining() {
+      if (els.remainingNote) {
+        if (state.extraUnlocked && state.remainingNations.length) {
+          els.remainingNote.hidden = false;
+          els.remainingNote.textContent = "The top 32 are all taken \u2014 the remaining 16 nations are now in play.";
+        } else {
+          els.remainingNote.hidden = true;
+        }
+      }
       if (!state.remainingNations.length) {
         els.remainingList.innerHTML =
           '<p class="empty-note">Every nation has been claimed. The field is full!</p>';
@@ -516,6 +529,7 @@
             state.registrations   = data.registrations || [];
             state.remainingNations= data.remainingNations || [];
             state.allNations      = data.allNations || [];
+            state.extraUnlocked   = !!data.extraUnlocked;
             renderAll();
             preloadFlags();
           }
